@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "status": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'GANTI_DENGAN_USER_UID'",
+      ".validate": "newData.hasChildren(['mode', 'updatedAt'])",
+      "mode": { ".validate": "newData.isString() && newData.val().matches(/^(auto|open|closed)$/)" },
+      "note": { ".validate": "newData.isString() && newData.val().length <= 120" },
+      "until": { ".validate": "newData.isNumber()" },
+      "updatedAt": { ".validate": "newData.val() === now" },
+      "$lainnya": { ".validate": false }
+    }
+  }
+}

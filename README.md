@@ -1,70 +1,61 @@
 # Website Soto Ayam Tanjung Semarang
 
-Ini adalah kode sumber untuk website satu halaman (one-page) bergaya tradisional untuk **Soto Ayam Tanjung Semarang**. Website ini dibuat khusus dengan pendekatan *mobile-first*, artinya akan terlihat sangat rapi dan mudah dibaca saat dibuka melalui smartphone.
+Website satu halaman untuk **Soto Ayam Tanjung Semarang**: menu, jam buka, lokasi, tanya jawab, dan kontak. Dibuat dengan HTML, CSS, dan JavaScript biasa, jadi tidak perlu instalasi apa pun.
 
-## Struktur File
-- `index.html`: Kerangka utama website dan tempat semua teks (menu, alamat, dll) berada.
-- `style.css`: File untuk mengatur warna, ukuran huruf, tata letak, dan ornamen dekoratif (Wayang & Batik).
-- `images/`: Folder untuk menyimpan foto-foto warung Anda.
+## Isi folder
 
----
+| File | Fungsi |
+| --- | --- |
+| `index.html` | Halaman utama. Semua teks dan menu ada di sini. |
+| `style.css` | Warna, huruf, dan tata letak. |
+| `config.js` | **Pengaturan:** jam buka, nomor WhatsApp, saklar, dan foto. |
+| `kelola.html` | Halaman pemilik untuk mengubah status buka/tutup. |
+| `status.js`, `app.js` | Logika website. Biasanya tidak perlu diubah. |
+| `database.rules.json` | Aturan keamanan untuk saklar buka/tutup. |
+| `images/` | Gambar. Ilustrasi setiap menu ada di `images/menu/`. |
 
-## Cara Mengubah Teks Menu & Informasi
+## Mengubah isi website
 
-Website ini dirancang menggunakan HTML sederhana sehingga Anda bisa dengan mudah merubah teksnya.
+- **Jam buka atau nomor WhatsApp:** ubah di `config.js`. Kalau jamnya berubah, cari juga `08.00` dan `08:00` di `index.html`, karena Google membaca jam dari sana.
+- **Menu:** buka `index.html`, cari nama menunya (misalnya `Perkedel`), lalu ubah. Daftar yang sama ada di bagian atas file (`hasMenu`) untuk Google.
+- **Foto makanan:** simpan foto di folder `images`, lalu isi `foto` di `config.js`. Bagian galeri akan muncul sendiri.
 
-1. Buka file `index.html` menggunakan teks editor bawaan (seperti **Notepad** di Windows) atau editor kode seperti **VS Code**.
-2. Cari bagian teks yang ingin Anda ubah. Misalnya, jika ingin menambah menu gorengan baru:
-   Cari bagian:
-   ```html
-   <div class="menu-group">
-       <h3>Gorengan</h3>
-       <ul>
-           <li>Tempe Goreng</li>
-           <li>Tempe Mendoan</li>
-           <li>Perkedel</li>
-           <!-- Tambahkan menu baru di bawah ini -->
-           <li>Tahu Isi</li>
-       </ul>
-   </div>
-   ```
-3. Simpan file (`Ctrl + S`), lalu buka ulang file `index.html` di browser (Chrome/Safari) untuk melihat perubahannya.
+  ```js
+  foto: [
+    { file: "images/soto.webp", judul: "Soto ayam mangkok besar" },
+    { file: "images/sate.webp", judul: "Sate kerang" }
+  ]
+  ```
 
----
+## Saklar Buka/Tutup
 
-## Cara Mengganti Foto (Gambar)
+Buka `kelola.html` di HP, masuk, lalu tekan **Buka**, **Tutup**, atau **Ikuti jadwal**. Website semua pengunjung langsung berubah tanpa perlu dimuat ulang.
 
-Saat ini, website menggunakan gambar sementara (placeholder) jika file gambar asli belum ada. Untuk menggantinya dengan foto asli warung Anda:
+- **Hari ini saja:** pilihan Anda berakhir tengah malam, lalu kembali ke jadwal. Jadi tidak masalah kalau lupa mengembalikan.
+- **Sampai saya ubah:** cocok untuk libur panjang.
+- **Catatan:** pesan singkat untuk pengunjung, misalnya "Hari ini tutup lebih awal".
 
-1. Buat sebuah folder baru bernama `images` di dalam folder yang sama dengan `index.html` (jika belum ada).
-2. Pindahkan foto Anda ke dalam folder `images`.
-3. Ganti nama (rename) foto Anda agar sesuai dengan nama file di `index.html`, atau ubah nama file di dalam kodenya.
-   Contoh di dalam `index.html`:
-   ```html
-   <!-- Ubah "hero-soto.jpg" menjadi nama file foto Anda -->
-   <img src="images/hero-soto.jpg" class="hero-img" alt="Semangkuk Soto Ayam">
-   ```
+Selama saklar belum dipasang, website mengikuti jadwal di `config.js`.
 
----
+### Memasang saklar (sekali saja)
 
-## Cara Publikasi Website (Gratis!)
+Saklar memakai Firebase Realtime Database dari Google. Paket gratisnya (Spark) cukup untuk website ini.
 
-Anda dapat membuat website ini online secara gratis tanpa harus membeli hosting bulanan. Berikut adalah dua cara termudah:
+1. Buka [Firebase Console](https://console.firebase.google.com) dan buat project baru. Google Analytics tidak diperlukan.
+2. **Authentication** → aktifkan metode **Email/Password** → di tab **Users**, tambahkan satu pengguna dengan email Anda dan kata sandi yang kuat. Salin **User UID** pengguna itu.
+3. **Realtime Database** → **Create Database** → pilih lokasi Singapore → mulai dengan **locked mode**.
+4. Di tab **Rules**, tempel isi `database.rules.json`, ganti `GANTI_DENGAN_USER_UID` dengan UID tadi, lalu **Publish**. Aturan ini membuat semua orang bisa melihat status, tetapi hanya Anda yang bisa mengubahnya.
+5. Isi `config.js`:
+   - `firebaseUrl`: alamat di bagian atas halaman Realtime Database, contohnya `https://nama-project-default-rtdb.asia-southeast1.firebasedatabase.app`
+   - `firebaseApiKey`: **Project settings** → **General** → **Web API Key**
+6. Unggah perubahan, buka `kelola.html`, lalu masuk.
 
-### Opsi 1: Menggunakan Netlify (Paling Mudah, Tanpa Akun GitHub)
-1. Buka [Netlify Drop](https://app.netlify.com/drop).
-2. Buat akun Netlify gratis (bisa menggunakan akun Google Anda).
-3. Anda akan melihat kotak bertuliskan "Drag and drop your site output folder here".
-4. Seret dan jatuhkan (**drag and drop**) folder utama Anda (folder `SOTO` yang berisi `index.html`, `style.css`, dan folder `images`) ke dalam lingkaran/kotak tersebut.
-5. Selesai! Netlify akan langsung memberikan link URL untuk website Anda (misalnya: `https://soto-ayam-tanjung.netlify.app`). Anda bisa merubah nama linknya di menu *Site Settings -> Change site name*.
+`firebaseUrl` dan `firebaseApiKey` memang boleh terlihat publik. Yang harus dirahasiakan adalah **kata sandi** Anda; jangan pernah menulisnya di file mana pun.
 
-### Opsi 2: Menggunakan GitHub Pages
-1. Buat akun di [GitHub](https://github.com).
-2. Buat repository baru, misalnya dengan nama `soto-ayam-tanjung`.
-3. Upload file `index.html`, `style.css`, dan folder `images` ke dalam repository tersebut.
-4. Buka menu **Settings** pada repository Anda.
-5. Pilih menu **Pages** di sebelah kiri.
-6. Pada bagian *Source* (atau *Build and deployment*), pilih *Deploy from a branch*, lalu pilih branch `main` atau `master`, dan klik **Save**.
-7. Tunggu beberapa menit, dan website Anda akan bisa diakses melalui link `https://[username-github-anda].github.io/soto-ayam-tanjung`.
+## Menayangkan website dengan GitHub Pages
 
-Selamat mengelola website Soto Ayam Anda!
+1. Buka **Settings** → **Pages** di repository ini.
+2. Pada *Build and deployment*, pilih *Deploy from a branch*, lalu branch `main` dan folder `/ (root)`. Klik **Save**.
+3. Setelah beberapa menit, website tayang di `https://pinxpb.github.io/soto-tanjung/`.
+
+Kalau memakai alamat lain, ganti `og:url` dan `og:image` di `index.html` supaya gambar pratinjau di WhatsApp tetap muncul.

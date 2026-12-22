@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2B1608">
+<title>Saklar warung</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%AE%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Shrikhand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body { min-height: 100svh; padding: 0; background: var(--santan); transition: background .5s; }
+.kotak { max-width: 480px; margin: 0 auto; padding: 32px 20px 56px; }
+h1 { font-size: 1.6rem; }
+.sekarang { margin: 20px 0 24px; padding: 26px 24px; border-radius: 20px; background: var(--kopi); color: #fff; }
+.sekarang[data-buka="1"] { background: var(--daun); }
+.sekarang[data-buka="0"] { background: var(--marun); }
+.sekarang strong { display: block; font: 400 2.6rem/1.1 var(--judul); }
+.sekarang p { margin-top: 8px; }
+.saklar { display: grid; gap: 12px; }
+.saklar button { min-height: 76px; padding: 12px 22px; border: 3px solid var(--kopi); border-radius: 16px; background: #fff; color: var(--kopi); font: 800 1.3rem var(--teks); text-align: left; cursor: pointer; }
+.saklar button small { display: block; font-size: .95rem; font-weight: 500; }
+.saklar button[aria-pressed=true] { background: var(--kopi); color: #fff; }
+button:disabled { opacity: .55; cursor: wait; }
+fieldset { margin: 0 0 20px; }
+fieldset input:checked + span { background: var(--kopi); border-color: var(--kopi); color: #fff; }
+fieldset label { flex: 1; }
+fieldset span { height: 100%; text-align: center; line-height: 1.25; }
+.label { display: block; margin: 0 0 8px; font-weight: 700; }
+.isian { width: 100%; min-height: 52px; padding: 10px 14px; border: 2px solid var(--kopi); border-radius: 10px; background: #fff; color: inherit; font: 500 1.05rem var(--teks); }
+form { margin-top: 28px; }
+form .label + .isian + .label { margin-top: 16px; }
+form .tombol { width: 100%; justify-content: center; margin-top: 14px; }
+.pesan { min-height: 1.6em; margin: 14px 0; font-weight: 700; }
+.pesan.salah { color: #A00C15; }
+.keluar { padding: 12px 0; border: 0; background: none; color: inherit; font: 700 1rem var(--teks); text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="kotak">
+  <h1>Saklar warung</h1>
+
+  <div id="belum" hidden>
+    <p style="margin-top:16px">Saklar belum terhubung ke database. Ikuti bagian <strong>Saklar Buka/Tutup</strong> di README, lalu isi <code>firebaseUrl</code> dan <code>firebaseApiKey</code> di <code>config.js</code>.</p>
+  </div>
+
+  <form id="masuk" hidden>
+    <label class="label" for="email">Email</label>
+    <input class="isian" id="email" type="email" autocomplete="username" required>
+    <label class="label" for="sandi">Kata sandi</label>
+    <input class="isian" id="sandi" type="password" autocomplete="current-password" required>
+    <button class="tombol merah" type="submit">Masuk</button>
+  </form>
+
+  <div id="panel" hidden>
+    <div class="sekarang" id="sekarang" role="status">
+      <span>Pengunjung melihat:</span>
+      <strong id="judul">Memuat…</strong>
+      <p id="rinci"></p>
+    </div>
+    <fieldset>
+      <legend>Berlaku sampai kapan</legend>
+      <label><input type="radio" name="sampai" value="hari" checked><span>Hari ini saja</span></label>
+      <label><input type="radio" name="sampai" value="terus"><span>Sampai saya ubah</span></label>
+    </fieldset>
+    <div class="saklar">
+      <button type="button" data-mode="open">Buka<small>Tampilkan warung sedang buka</small></button>
+      <button type="button" data-mode="closed">Tutup<small>Tampilkan warung sedang tutup</small></button>
+      <button type="button" data-mode="auto">Ikuti jadwal<small id="jadwal"></small></button>
+    </div>
+    <form id="formCatatan">
+      <label class="label" for="catatan">Catatan untuk pengunjung (boleh kosong)</label>
+      <input class="isian" id="catatan" maxlength="120" placeholder="Contoh: Hari ini tutup lebih awal" autocomplete="off">
+      <button class="tombol" type="submit">Simpan catatan</button>
+    </form>
+  </div>
+
+  <p class="pesan" id="pesan" role="alert"></p>
+  <button class="keluar" id="keluar" type="button" hidden>Keluar</button>
+</div>
+
+<script src="config.js"></script>
+<script src="status.js"></script>
+<script>
+(function () {
+  var cfg = window.WARUNG, S = window.StatusWarung, KUNCI = "saklar-warung";
+  var $ = function (id) { return document.getElementById(id); };
+  var AUTH = cfg.authUrl || "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword";
+  var TOKEN = cfg.tokenUrl || "https://securetoken.googleapis.com/v1/token";
+  var data = null, terhubung = false, sesi = null, mendengar = false;
+
+  function pesan(teks, salah) {
+    $("pesan").textContent = teks;
+    $("pesan").classList.toggle("salah", !!salah);
+  }
+
+  function halaman(masuk) {
+    $("masuk").hidden = masuk;
+    $("panel").hidden = !masuk;
+    $("keluar").hidden = !masuk;
+    if (masuk && !mendengar) {
+      mendengar = true;
+      S.dengarkan(function (d, ok) {
+        data = d; terhubung = ok;
+        if (document.activeElement !== $("catatan")) $("catatan").value = S.hitung(d, Date.now()).catatan;
+        gambar();
+      });
+      setInterval(gambar, 15000);
+    }
+  }
+
+  function gambar() {
+    var s = S.hitung(data, Date.now());
+    var mode = s.manual ? data.mode : "auto";
+    $("sekarang").dataset.buka = s.buka ? "1" : "0";
+    $("judul").textContent = s.buka ? "Buka sekarang" : "Sedang tutup";
+    $("rinci").textContent = !terhubung ? "Koneksi terputus, mencoba lagi…" :
+      !s.manual ? "Mengikuti jadwal" : data.until ? "Diatur manual sampai nanti tengah malam" : "Diatur manual sampai Anda ubah";
+    document.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    });
+  }
+
+  function lupakan() {
+    sesi = null;
+    localStorage.removeItem(KUNCI);
+    halaman(false);
+  }
+
+  function simpanSesi(id, refresh, detik) {
+    sesi = { id: id, sampai: Date.now() + (detik - 60) * 1000 };
+    localStorage.setItem(KUNCI, refresh);
+  }
+
+  // Token berlaku satu jam; perbarui diam-diam supaya pemilik tidak perlu masuk lagi.
+  async function token() {
+    if (sesi && Date.now() < sesi.sampai) return sesi.id;
+    var r = await fetch(TOKEN + "?key=" + encodeURIComponent(cfg.firebaseApiKey), {
+      method: "POST",
+      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: localStorage.getItem(KUNCI) || "" })
+    });
+    if (r.status >= 400 && r.status < 500) { lupakan(); throw new Error("Silakan masuk lagi."); }
+    if (!r.ok) throw new Error("Server sedang bermasalah, coba lagi.");
+    var j = await r.json();
+    simpanSesi(j.id_token, j.refresh_token, +j.expires_in);
+    return sesi.id;
+  }
+
+  async function kirim(mode, until, sukses) {
+    var tombol = document.querySelectorAll("#panel button");
+    tombol.forEach(function (b) { b.disabled = true; });
+    pesan("Menyimpan…");
+    try {
+      var isi = { mode: mode, note: $("catatan").value.trim(), updatedAt: { ".sv": "timestamp" } };
+      if (until) isi.until = until;
+      var r = await fetch(cfg.firebaseUrl.replace(/\/+$/, "") + "/status.json?auth=" + encodeURIComponent(await token()), {
+        method: "PUT", body: JSON.stringify(isi)
+      });
+      if (r.status === 401 || r.status === 403) throw new Error("Akun ini tidak punya izin mengubah status.");
+      if (!r.ok) throw new Error("Gagal menyimpan, coba lagi.");
+      data = await r.json();
+      gambar();
+      pesan(sukses);
+    } catch (e) {
+      pesan(e instanceof TypeError ? "Tidak ada koneksi internet. Status belum berubah." : e.message, true);
+    } finally {
+      tombol.forEach(function (b) { b.disabled = false; });
+    }
+  }
+
+  function batas() {
+    return document.querySelector("[name=sampai]:checked").value === "hari" ? S.tengahMalamBerikutnya(Date.now()) : null;
+  }
+
+  document.querySelectorAll("[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      kirim(b.dataset.mode, batas(), "Tersimpan. Website sudah berubah.");
+    });
+  });
+
+  // Menyimpan catatan tidak mengubah pilihan buka/tutup yang sedang berlaku.
+  $("formCatatan").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var manual = S.hitung(data, Date.now()).manual;
+    kirim(manual ? data.mode : "auto", manual ? data.until : batas(), "Catatan tersimpan.");
+  });
+
+  $("masuk").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    pesan("Memeriksa…");
+    try {
+      var r = await fetch(AUTH + "?key=" + encodeURIComponent(cfg.firebaseApiKey), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: $("email").value, password: $("sandi").value, returnSecureToken: true })
+      });
+      if (!r.ok) throw new Error(r.status === 400 ? "Email atau kata sandi salah, atau terlalu banyak percobaan." : "Belum bisa masuk. Periksa pengaturan Firebase.");
+      var j = await r.json();
+      simpanSesi(j.idToken, j.refreshToken, +j.expiresIn);
+      $("sandi").value = "";
+      pesan("");
+      halaman(true);
+    } catch (err) {
+      pesan(err instanceof TypeError ? "Tidak ada koneksi internet." : err.message, true);
+    }
+  });
+
+  $("keluar").addEventListener("click", function () { lupakan(); pesan("Anda sudah keluar."); });
+
+  $("jadwal").textContent = "Buka " + cfg.buka.replace(":", ".") + " – " + cfg.tutup.replace(":", ".") + " WIB";
+  if (!cfg.firebaseUrl || !cfg.firebaseApiKey) $("belum").hidden = false;
+  else halaman(!!localStorage.getItem(KUNCI));
+})();
+</script>
+</body>
+</html>
