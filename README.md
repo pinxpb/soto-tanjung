@@ -52,10 +52,11 @@ Saklar memakai Firebase Realtime Database dari Google. Paket gratisnya (Spark) c
 
 `firebaseUrl` dan `firebaseApiKey` memang boleh terlihat publik. Yang harus dirahasiakan adalah **kata sandi** Anda; jangan pernah menulisnya di file mana pun.
 
-## Menayangkan website dengan GitHub Pages
+## Website yang tayang
 
-1. Buka **Settings** → **Pages** di repository ini.
-2. Pada *Build and deployment*, pilih *Deploy from a branch*, lalu branch `main` dan folder `/ (root)`. Klik **Save**.
-3. Setelah beberapa menit, website tayang di `https://pinxpb.github.io/soto-tanjung/`.
+Website tayang di <https://sototanjung.netlify.app/> lewat Netlify. Setiap perubahan di branch `main` otomatis tayang dalam beberapa menit.
 
-Kalau memakai alamat lain, ganti `og:url` dan `og:image` di `index.html` supaya gambar pratinjau di WhatsApp tetap muncul.
+- Halaman pengunjung: `https://sototanjung.netlify.app/`
+- Saklar buka/tutup: `https://sototanjung.netlify.app/kelola.html`
+
+Kalau alamatnya berubah, ganti `og:url` dan `og:image` di `index.html` supaya gambar pratinjau di WhatsApp tetap muncul.
