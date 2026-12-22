@@ -115,7 +115,7 @@ form .tombol { width: 100%; justify-content: center; margin-top: 14px; }
     var s = S.hitung(data, Date.now());
     var mode = s.manual ? data.mode : "auto";
     $("sekarang").dataset.buka = s.buka ? "1" : "0";
-    $("judul").textContent = s.buka ? "Buka sekarang" : "Sedang tutup";
+    $("judul").textContent = s.buka ? "Buka sekarang" : s.segera ? "Bentar lagi buka" : "Sedang tutup";
     $("rinci").textContent = !terhubung ? "Koneksi terputus, mencoba lagi…" :
       !s.manual ? "Mengikuti jadwal" : data.until ? "Diatur manual sampai nanti tengah malam" : "Diatur manual sampai Anda ubah";
     document.querySelectorAll("[data-mode]").forEach(function (b) {

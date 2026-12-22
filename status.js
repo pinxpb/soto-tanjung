@@ -27,6 +27,8 @@
       buka: manual ? data.mode === "open" : jadwal,
       manual: manual,
       sebelumBuka: m < menit(cfg.buka),
+      // Tidak berlaku kalau pemilik sengaja menutup hari itu.
+      segera: !manual && m >= menit(cfg.segera) && m < menit(cfg.buka),
       menit: m,
       catatan: berlaku && typeof data.note === "string" ? data.note : ""
     };

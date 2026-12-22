@@ -20,11 +20,14 @@
     if (!s.buka) {
       // "Besok" hanya dijanjikan kalau penutupan memang berakhir malam ini.
       rinci = s.manual ? (data.until ? "Sampai jumpa besok" : "Sampai jumpa lagi") :
+        s.segera ? "Bentar lagi buka" :
         s.sebelumBuka ? "Buka hari ini pukul " + titik(cfg.buka) : "Sampai jumpa besok";
     }
     root.dataset.status = s.buka ? "buka" : "tutup";
-    $$("[data-status-judul]").forEach(function (e) { e.textContent = s.buka ? "Buka sekarang" : "Sedang tutup"; });
+    root.toggleAttribute("data-segera", s.segera);
+    $$("[data-status-judul]").forEach(function (e) { e.textContent = s.buka ? "Buka sekarang" : s.segera ? "Bentar lagi buka" : "Sedang tutup"; });
     $$("[data-status-rinci]").forEach(function (e) { e.textContent = rinci; });
+    $(".judul [role=status] [data-status-rinci]").hidden = s.segera; // sudah disebut di judul
     $$("[data-status-catatan]").forEach(function (e) { e.textContent = s.catatan; e.hidden = !s.catatan; });
     $("#sumber").textContent = terhubung ?
       "Status ini diperbarui langsung oleh warung." :

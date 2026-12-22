@@ -3,6 +3,8 @@ window.WARUNG = {
   // Jadwal harian (WIB)
   buka: "08:00",
   tutup: "19:00",
+  // Mulai jam ini sampai buka, papan menulis "Bentar lagi buka"
+  segera: "06:30",
 
   // Nomor WhatsApp, awali dengan 62 tanpa tanda +
   whatsapp: "6287835163253",
