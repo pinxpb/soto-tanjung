@@ -10,8 +10,8 @@ window.WARUNG = {
   // Saklar buka/tutup langsung (lihat README bagian "Saklar Buka/Tutup").
   // Selama masih kosong, status mengikuti jadwal di atas.
   // Kedua nilai ini memang boleh terlihat publik; pengamannya ada di aturan database.
-  firebaseUrl: "",
-  firebaseApiKey: "",
+  firebaseUrl: "https://soto-tanjung-default-rtdb.asia-southeast1.firebasedatabase.app",
+  firebaseApiKey: "AIzaSyCd5yJJtMrQ1KdR0Kv_fELhURHh15MuZiU",
 
   // Foto makanan. Selama masih kosong, bagian Galeri tidak ditampilkan.
   // Contoh: { file: "images/soto.webp", judul: "Soto ayam mangkok besar" },
