@@ -236,7 +236,7 @@ fieldset input:focus-visible + span { outline: 3px solid var(--kunyit); outline-
 /* ---------- Jam buka: siang saat buka, malam saat tutup ---------- */
 .jam { position: relative; isolation: isolate; text-align: center; }
 /* Pendar matahari/bulan, sengaja melewati batas bagian supaya tidak terlihat tepinya */
-.jam::before { content: ""; position: absolute; z-index: -1; inset: -35% 0; background: radial-gradient(closest-side, rgba(255, 250, 225, .9), rgba(255, 236, 170, .4) 50%, transparent); transition: opacity 1.2s; }
+.jam::before { content: ""; position: absolute; pointer-events: none; z-index: -1; inset: -35% 0; background: radial-gradient(closest-side, rgba(255, 250, 225, .9), rgba(255, 236, 170, .4) 50%, transparent); transition: opacity 1.2s; }
 [data-status=tutup] .jam::before { opacity: .16; }
 .langit { position: relative; max-width: 1000px; margin: 0 auto; }
 .langit svg { width: 100%; overflow: visible; }
