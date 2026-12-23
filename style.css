@@ -1,3 +1,6 @@
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 500 800; font-display: swap; src: url(fonts/plus-jakarta-sans.woff2) format('woff2'); }
+@font-face { font-family: 'Shrikhand'; font-display: swap; src: url(fonts/shrikhand.woff2) format('woff2'); }
+
 /* Warna & huruf: ubah di sini untuk mengganti seluruh tampilan */
 :root {
   --kopi: #2B1608;
@@ -120,6 +123,8 @@ h1 span { display: block; font-size: 2.3em; line-height: .95; white-space: nowra
 .h-kopi { left: 72.6%; bottom: 27%; width: 6.6%; }
 .uap { position: absolute; left: 50%; width: 40px; height: 60px; margin-left: -20px; color: #fff; animation: uap 3.5s ease-in-out infinite; }
 .h-soto .uap, .ukuran .uap { z-index: 1; bottom: 80%; width: 17%; height: auto; aspect-ratio: 40/60; margin-left: -8.5%; filter: drop-shadow(0 0 5px rgba(200, 110, 0, .5)); }
+/* Uap di panggung dibuat pendek supaya tidak menabrak tombol */
+.h-soto .uap { bottom: 72%; width: 12%; margin-left: -6%; }
 .gunungan { position: absolute; bottom: calc(var(--m) * .74); height: min(58svh, 540px, 42vw); width: auto; max-width: none; transform: translateY(140%); filter: saturate(1.25) drop-shadow(0 0 38px rgba(255, 176, 40, .5)); transition: transform 1.4s cubic-bezier(.3, 0, .1, 1); }
 .gunungan.kiri { left: max(4vw, calc(50% - 660px)); }
 .gunungan.kanan { right: max(4vw, calc(50% - 660px)); }
@@ -177,7 +182,7 @@ main > .menu { padding-top: clamp(210px, 20vw, 270px); }
 .menu li { font-weight: 700; font-size: clamp(1.15rem, 1.7vw, 1.4rem); text-align: center; }
 .menu li img { width: 100%; }
 
-.menu .soto { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: clamp(20px, 3vw, 48px); margin-top: clamp(60px, 9vw, 120px); background: radial-gradient(circle at 60% 40%, #E93A3F, var(--merah) 46%, #8F0912); color: #fff; }
+.menu .soto { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: clamp(20px, 3vw, 48px); margin-top: clamp(60px, 9vw, 120px); background: radial-gradient(circle at 60% 40%, #D01C24, var(--merah) 46%, #8F0912); color: #fff; }
 .soto .mega { left: 0; bottom: 0; width: 60%; color: #FFB020; opacity: .3; }
 .menu .soto h3 { font-size: clamp(3.4rem, 7vw, 6.4rem); }
 .soto p { margin-top: 14px; font-size: 1.15rem; max-width: 26ch; }
@@ -203,7 +208,7 @@ main > .menu { padding-top: clamp(210px, 20vw, 270px); }
 /* Bara arang di bawah sate */
 .bara { position: absolute; z-index: -1; inset: auto 0 0; height: 62%; background: radial-gradient(ellipse 60% 90% at 60% 108%, rgba(255, 176, 40, .85), rgba(238, 70, 10, .55) 38%, rgba(160, 20, 0, .22) 66%, transparent 80%); animation: bara 3.2s ease-in-out infinite alternate; }
 
-.minuman { display: flex; flex-direction: column; background: linear-gradient(160deg, #1D7A6C, #0E4A48); color: #fff; }
+.minuman { display: flex; flex-direction: column; background: linear-gradient(160deg, #17695E, #0E4A48); color: #fff; }
 #gelas { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.6vw, 24px); margin: auto 0 26px; padding-top: 66px; }
 #gelas li > div { position: relative; margin-bottom: 12px; filter: drop-shadow(0 12px 9px rgba(0, 30, 30, .45)); }
 #gelas .es { transition: opacity .4s, transform .5s; }
@@ -347,7 +352,8 @@ footer .merek { font-size: clamp(2rem, 5.5vw, 4.2rem); color: var(--kunyit); mar
   main > .jam { padding-inline: 26px; }
   #ujung text { font-size: 44px; }
   #surya circle { scale: 1.35; }
-  .jam-isi { position: static; margin-top: -23%; }
+  .jam-isi { position: static; margin-top: -11%; }
+  main > .menu { padding-top: 168px; }
   .menu .soto { grid-template-columns: 1fr; }
   .ukuran { margin-inline: -10px; }
   .ukuran li:first-child { margin-top: 26px; }

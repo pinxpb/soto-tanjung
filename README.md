@@ -13,6 +13,7 @@ Website satu halaman untuk **Soto Ayam Tanjung Semarang**: menu, jam buka, lokas
 | `status.js`, `app.js` | Logika website. Biasanya tidak perlu diubah. |
 | `database.rules.json` | Aturan keamanan untuk saklar buka/tutup. |
 | `images/` | Gambar. Ilustrasi setiap menu ada di `images/menu/`. |
+| `fonts/` | Huruf website (Shrikhand dan Plus Jakarta Sans), disimpan sendiri supaya cepat dimuat. |
 
 ## Mengubah isi website
 
